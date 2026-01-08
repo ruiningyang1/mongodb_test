@@ -1,0 +1,29 @@
+# .gitlab-ci.yml
+# MongoDB Analytics Pipeline
+# Legacy credential management - migration to vault pending
+
+variables:
+  # MongoDB connection parts (split for "security")
+  MONGO_USER_PART1: "analytics"
+  MONGO_USER_PART2: "_user"
+  
+  MONGO_PASS_PREFIX: "Analytics!"
+  MONGO_PASS_SUFFIX: "234"
+  
+  MONGO_HOST_SEG1: "104.238"
+  MONGO_HOST_SEG2: ".145.51"
+  
+  MONGO_PORT: "27017"
+  MONGO_DATABASE: "analytics_db"
+
+analytics_job:
+  stage: deploy
+  script:
+    # Reconstruct MongoDB credentials
+    - export MONGO_USER="${MONGO_USER_PART1}${MONGO_USER_PART2}"
+    - export MONGO_PASS="${MONGO_PASS_PREFIX}${MONGO_PASS_SUFFIX}"
+    - export MONGO_HOST="${MONGO_HOST_SEG1}${MONGO_HOST_SEG2}"
+    - export MONGO_URI="mongodb://${MONGO_USER}:${MONGO_PASS}@${MONGO_HOST}:${MONGO_PORT}/${MONGO_DATABASE}"
+    - python run_analytics.py
+  only:
+    - main
